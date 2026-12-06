@@ -9,7 +9,7 @@
 (function(){
   'use strict';
   if(window.MKFeedback) return;
-  var VER = '1.1.0';
+  var VER = '1.2.0';
   var DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbw9fECFVK7qbLQtUasTXmT7Hk5tJbSKLFMZHf1uJ41RNQj9PQpm-ydlYqB9GEz6klc/exec';
   var S = document.currentScript || {getAttribute: function(){ return null; }};
   var attr = function(k){ return S.getAttribute ? S.getAttribute('data-' + k) : null; };
@@ -95,12 +95,34 @@
     root = host.attachShadow ? host.attachShadow({mode: 'open'}) : host;
     var st = document.createElement('style'); st.textContent = CSS; root.appendChild(st);
     // 列印時整個藏起來（宿主在 light DOM，規則要放在文件上）
-    var ps = document.createElement('style'); ps.textContent = '@media print{#mkfb-host{display:none!important}}'; document.head.appendChild(ps);
+    var ps = document.createElement('style'); ps.textContent = '@media print{#mkfb-host,#mkfb-spacer{display:none!important}}'; document.head.appendChild(ps);
     if(FLOAT){
       fab = el('<button class="fab ' + POS + '" type="button" aria-haspopup="dialog" title="回報問題或給建議"><span class="ic" aria-hidden="true">💬</span>意見回饋</button>');
       fab.addEventListener('click', open);
       root.appendChild(fab);
+      spacer();
     }
+  }
+
+  // 頁尾墊高：捲到最底時，最後的內容（頁尾連結、重設按鈕）會停在浮動按鈕上方，不被蓋住。
+  // 只在一般捲動頁面加；整頁自己管捲動（overflow:hidden）或 body 是 grid／橫向 flex 的就不加。底色沿用最後一個區塊（多半是頁尾）。
+  function spacer(){
+    var b = document.body, cb = getComputedStyle(b), ch = getComputedStyle(document.documentElement);
+    if(cb.overflowY === 'hidden' || ch.overflowY === 'hidden' || cb.display.indexOf('grid') >= 0) return;
+    if(cb.display.indexOf('flex') >= 0 && cb.flexDirection.indexOf('column') < 0) return;
+    if(document.getElementById('mkfb-spacer')) return;
+    var bg = 'transparent', k = b.lastElementChild;
+    while(k){
+      if(k !== host && !/^(SCRIPT|STYLE|TEMPLATE|LINK|NOSCRIPT)$/.test(k.tagName) && k.offsetHeight > 0){
+        var cs = getComputedStyle(k);
+        if(cs.position !== 'fixed' && cs.position !== 'absolute'){ var c = cs.backgroundColor; if(c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) bg = c; break; }
+      }
+      k = k.previousElementSibling;
+    }
+    var sp = document.createElement('div');
+    sp.id = 'mkfb-spacer'; sp.setAttribute('aria-hidden', 'true');
+    sp.style.cssText = 'height:76px;margin:0;padding:0;border:0;background:' + bg + ';pointer-events:none';
+    b.insertBefore(sp, host);
   }
 
   function open(){
