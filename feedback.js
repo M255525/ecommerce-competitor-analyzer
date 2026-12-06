@@ -9,7 +9,7 @@
 (function(){
   'use strict';
   if(window.MKFeedback) return;
-  var VER = '1.0.0';
+  var VER = '1.1.0';
   var DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbw9fECFVK7qbLQtUasTXmT7Hk5tJbSKLFMZHf1uJ41RNQj9PQpm-ydlYqB9GEz6klc/exec';
   var S = document.currentScript || {getAttribute: function(){ return null; }};
   var attr = function(k){ return S.getAttribute ? S.getAttribute('data-' + k) : null; };
@@ -49,10 +49,14 @@
   var CSS =
     ':host{all:initial}' +
     '*{box-sizing:border-box;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif}' +
-    '.fab{position:fixed;bottom:14px;z-index:2147483000;display:flex;align-items:center;gap:5px;padding:7px 13px;border-radius:999px;border:1px solid rgba(0,0,0,.15);' +
-      'background:#fffdf7;color:#3b3226;font-size:13px;font-weight:600;box-shadow:0 3px 12px rgba(0,0,0,.18);cursor:pointer;opacity:.88;transition:opacity .15s,transform .15s}' +
-    '.fab:hover,.fab:focus-visible{opacity:1;transform:translateY(-2px)}.fab:focus-visible{outline:3px solid #e0a23a;outline-offset:2px}' +
-    '.br{right:14px}.bl{left:14px}' +
+    '.fab{position:fixed;bottom:18px;z-index:2147483000;display:flex;align-items:center;gap:7px;padding:12px 22px;border-radius:999px;border:2px solid #fff;' +
+      'background:#e8590c;color:#fff;font-size:17px;font-weight:700;letter-spacing:.04em;box-shadow:0 6px 20px rgba(232,89,12,.45),0 2px 6px rgba(0,0,0,.25);cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s;animation:mkfbIn .5s ease-out,mkfbPulse 2.4s ease-in-out 1s 3}' +
+    '.fab .ic{font-size:21px;line-height:1}' +
+    '.fab:hover,.fab:focus-visible{background:#c94a06;transform:translateY(-3px);box-shadow:0 10px 26px rgba(232,89,12,.55),0 3px 8px rgba(0,0,0,.25)}.fab:focus-visible{outline:3px solid #1c7ed6;outline-offset:3px}' +
+    '@keyframes mkfbIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}' +
+    '@keyframes mkfbPulse{0%,100%{box-shadow:0 6px 20px rgba(232,89,12,.45),0 0 0 0 rgba(232,89,12,.5)}50%{box-shadow:0 6px 20px rgba(232,89,12,.45),0 0 0 12px rgba(232,89,12,0)}}' +
+    '@media (max-width:480px){.fab{padding:11px 18px;font-size:16px;bottom:14px}}' +
+    '.br{right:18px}.bl{left:18px}@media (max-width:480px){.br{right:12px}.bl{left:12px}}' +
     '.ov{position:fixed;inset:0;z-index:2147483001;background:rgba(20,16,10,.45);display:flex;align-items:center;justify-content:center;padding:14px}' +
     '.box{width:min(440px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#fffdf7;color:#2d261c;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.35);padding:18px 18px 14px;font-size:14px;line-height:1.6}' +
     'h2{margin:0;font-size:18px}.top{display:flex;align-items:center;gap:8px;margin-bottom:4px}.top h2{flex:1}' +
@@ -75,7 +79,7 @@
     '.btn:focus-visible{outline:3px solid #e0a23a;outline-offset:1px}' +
     '.msg{margin:8px 0 0;font-size:13px;padding:8px 10px;border-radius:8px}.msg.err{background:#fde8e6;color:#8c1d14}' +
     '.done{text-align:center;padding:10px 4px}.done .big{font-size:40px}.done code{background:#f1e9da;padding:2px 8px;border-radius:6px;font-family:Consolas,monospace}' +
-    '@media (prefers-reduced-motion:reduce){.fab{transition:none}}';
+    '@media (prefers-reduced-motion:reduce){.fab{transition:none;animation:none}}';
 
   var host, root, fab, lastFocus, state = {open: false};
 
@@ -93,7 +97,7 @@
     // 列印時整個藏起來（宿主在 light DOM，規則要放在文件上）
     var ps = document.createElement('style'); ps.textContent = '@media print{#mkfb-host{display:none!important}}'; document.head.appendChild(ps);
     if(FLOAT){
-      fab = el('<button class="fab ' + POS + '" type="button" aria-haspopup="dialog" title="回報問題或給建議">💬 回饋</button>');
+      fab = el('<button class="fab ' + POS + '" type="button" aria-haspopup="dialog" title="回報問題或給建議"><span class="ic" aria-hidden="true">💬</span>意見回饋</button>');
       fab.addEventListener('click', open);
       root.appendChild(fab);
     }
