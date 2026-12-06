@@ -1,9 +1,10 @@
 // 僅供「加入主畫面」安裝需求使用：network-first + 同源快取備援，不快取跨網域請求。
-const CACHE_NAME = 'ecommerce-competitor-analyzer-shell-v4';
+const CACHE_NAME = 'ecommerce-competitor-analyzer-shell-v5';
 const SHELL_FILES = [
   './',
   './index.html',
   './data.js',
+  './feedback.js',
   './manual.html',
   './watermark.png',
   './manifest.json',
